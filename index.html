@@ -1622,7 +1622,8 @@ function groupBy(rows,fn){
 }
 
 function dtSubstationHierarchy(rows){
-  const groups=groupBy(rows,r=>r.sub||'—').sort((a,b)=>a.k.localeCompare(b.k));
+  const grouped=new Map();rows.forEach(r=>{const key=r.sub||'—';if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(r);});
+  const groups=[...grouped.entries()].map(([k,items])=>({k,items})).sort((a,b)=>a.k.localeCompare(b.k));
   const assetRow=r=>'<div class="dt-hierarchy-asset"><div><b>'+esc(r.name||r.eq||'—')+'</b><small>FL Code: '+esc(r.fl||'—')+' · Equipment ID: '+esc(r.eq||'—')+'</small></div><div class="dt-hierarchy-meta"><span>'+esc(r.kva||'—')+' kVA</span><span class="'+(r.done?'g':'w')+'">'+(r.done?'Inspected':'Pending')+'</span></div></div>';
   if(!groups.length)return '<section class="card dt-substation-hierarchy"><h3>Substation-wise DT / RMU assets</h3><p class="note">No substation records available.</p></section>';
   const content=groups.map(g=>{
