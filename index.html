@@ -1621,6 +1621,18 @@ function groupBy(rows,fn){
   return [...m.values()];
 }
 
+function dtSubstationHierarchy(rows){
+  const groups=groupBy(rows,r=>r.sub||'—').sort((a,b)=>a.k.localeCompare(b.k));
+  const assetRow=r=>'<div class="dt-hierarchy-asset"><div><b>'+esc(r.name||r.eq||'—')+'</b><small>FL Code: '+esc(r.fl||'—')+' · Equipment ID: '+esc(r.eq||'—')+'</small></div><div class="dt-hierarchy-meta"><span>'+esc(r.kva||'—')+' kVA</span><span class="'+(r.done?'g':'w')+'">'+(r.done?'Inspected':'Pending')+'</span></div></div>';
+  if(!groups.length)return '<section class="card dt-substation-hierarchy"><h3>Substation-wise DT / RMU assets</h3><p class="note">No substation records available.</p></section>';
+  const content=groups.map(g=>{
+    const dt=g.items.filter(r=>r.grp!=='RMU'),rmu=g.items.filter(r=>r.grp==='RMU');
+    const fls=[...new Set(g.items.map(r=>String(r.fl||'').trim()).filter(Boolean))].sort();
+    const section=(label,list)=>'<details class="dt-hierarchy-type"><summary><span>'+label+'</span><small>'+num(list.length)+' assets · '+num(list.filter(r=>r.done).length)+' inspected</small></summary><div class="dt-hierarchy-assets">'+(list.length?list.map(assetRow).join(''):'<p class="note">No '+label+' assets for this substation.</p>')+'</div></details>';
+    return '<details class="dt-hierarchy-substation"><summary><span class="dt-hierarchy-sub-name">'+esc(g.k)+'</span><span class="dt-hierarchy-fl">'+(fls.length?'FL Code: '+fls.map(esc).join(', '):'FL Code: —')+'</span><span class="dt-hierarchy-count">'+num(g.items.length)+' assets</span></summary><div class="dt-hierarchy-sections">'+section('DT / Substation',dt)+section('RMU',rmu)+'</div></details>';
+  }).join('');
+  return '<section class="card dt-substation-hierarchy"><div class="sub-progress-head"><div><h3>Substation-wise DT / RMU assets</h3><p class="note">Expand a substation, then open the DT / Substation or RMU asset list</p></div><span class="page-tag">'+num(groups.length)+' substations</span></div><div class="dt-hierarchy-list">'+content+'</div></section>';
+}
 function substationProgress(rows){
   const query=norm(S.subProgressQuery).toLocaleLowerCase();
   const all=groupBy(rows,r=>r.sub),groups=all.filter(g=>!query||g.k.toLocaleLowerCase().includes(query));
@@ -1707,7 +1719,7 @@ function viewProgress(D){
     if(dm.has('zz'))h+='<p class="date-summary-help">"No date": Date of Visit is blank on those rows – ask the team to fill it in.</p>';
     h+='</section>';
   }
-  h+=substationProgress(rows);
+  h+=(S.main==='dt'?dtSubstationHierarchy(rows):substationProgress(rows));
   h+='<section class="analytics-panel analytics-drilldown progress-drilldown" id="analyticsDrilldown" hidden></section>';
   return h;
 }
@@ -3288,6 +3300,24 @@ main{padding-top:12px!important}
 
  .asset-search-identifiers,.asset-search-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 }
+
+/* DT / RMU substation hierarchy */
+.dt-substation-hierarchy .dt-hierarchy-list{display:grid;gap:8px;margin-top:12px}
+.dt-hierarchy-substation,.dt-hierarchy-type{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.dt-hierarchy-substation>summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:8px;padding:13px;cursor:pointer;list-style:none}
+.dt-hierarchy-substation>summary::-webkit-details-marker,.dt-hierarchy-type>summary::-webkit-details-marker{display:none}
+.dt-hierarchy-sub-name{font-weight:750;min-width:0;overflow-wrap:anywhere}
+.dt-hierarchy-fl{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.dt-hierarchy-count,.dt-hierarchy-type summary small{font-size:11px;color:var(--mut);white-space:nowrap}
+.dt-hierarchy-sections{padding:0 10px 10px;display:grid;gap:7px}
+.dt-hierarchy-type>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px;background:var(--pri2);cursor:pointer;list-style:none;font-weight:700}
+.dt-hierarchy-assets{padding:4px 10px}
+.dt-hierarchy-asset{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.dt-hierarchy-asset:last-child{border-bottom:0}
+.dt-hierarchy-asset>div:first-child{min-width:0;display:grid;gap:3px}
+.dt-hierarchy-asset small{font-size:11px;color:var(--mut);overflow-wrap:anywhere}
+.dt-hierarchy-meta{display:grid;gap:4px;text-align:right;font-size:11px;white-space:nowrap}
+@media(max-width:520px){.dt-hierarchy-substation>summary{grid-template-columns:minmax(0,1fr) auto}.dt-hierarchy-fl{grid-column:1;grid-row:2}.dt-hierarchy-count{grid-column:2;grid-row:1/3}.dt-hierarchy-asset{align-items:flex-start}.dt-hierarchy-meta{font-size:10px}}
 </style>
 </body>
 </html>
