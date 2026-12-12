@@ -3199,6 +3199,28 @@ main{padding-top:12px!important}
 /* FP/SP count matrix: fit the page, wrap all labels, and use neutral rows */
 .fpsp-matrix-wrap{width:100%;max-width:100%;overflow-x:hidden}
 .fpsp-count-matrix{width:100%;min-width:0;max-width:100%;table-layout:fixed;border-collapse:collapse}
+
+/* Stronger matrix grid lines for clearer row/column separation. */
+.fpsp-count-matrix{border:1px solid #aebbc7!important}
+.fpsp-count-matrix th,
+.fpsp-count-matrix td{
+ border-right:1px solid #b9c4ce!important;
+ border-bottom:1px solid #c3ccd5!important;
+}
+.fpsp-count-matrix thead th{
+ border:1px solid #aebbc7!important;
+ border-bottom:2px solid #9eacb9!important;
+}
+.fpsp-count-matrix tbody tr:last-child th,
+.fpsp-count-matrix tbody tr:last-child td{
+ border-bottom:1px solid #aebbc7!important;
+}
+.fpsp-count-matrix tbody .fpsp-grand-total-row th,
+.fpsp-count-matrix tbody .fpsp-grand-total-row td{
+ border-top:2px solid #8fa6b8!important;
+ border-bottom:1px solid #8fa6b8!important;
+}
+
 .fpsp-count-matrix th,.fpsp-count-matrix td{white-space:normal!important;overflow-wrap:anywhere;word-break:normal;hyphens:auto;padding:5px 3px;font-size:clamp(8px,.72vw,10px);line-height:1.25}
 .fpsp-count-matrix thead th{background:#d8edf7!important;color:#18354a}
 .fpsp-count-matrix thead tr:first-child th{font-size:clamp(9px,.8vw,11px)}
