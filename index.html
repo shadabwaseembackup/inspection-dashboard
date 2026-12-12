@@ -3219,6 +3219,27 @@ main{padding-top:12px!important}
 }
 .fpsp-count-matrix tbody .fpsp-grand-total-row td{text-align:center!important}
 
+/* Grand Total drill-down controls: keep non-zero totals visibly interactive. */
+.fpsp-count-matrix tbody .fpsp-grand-total-row .fpsp-count-btn{
+ min-width:27px;min-height:27px;padding:3px 5px;
+ border:1px solid transparent;border-radius:7px;
+ background:transparent;color:var(--mut);font:700 10px inherit;
+ cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+}
+.fpsp-count-matrix tbody .fpsp-grand-total-row .fpsp-count-btn.has-count{
+ background:#fff0d6!important;color:#8a4b00!important;
+ border:1px solid #e6b65b!important;
+ box-shadow:0 1px 2px rgba(138,75,0,.12);
+}
+.fpsp-count-matrix tbody .fpsp-grand-total-row .fpsp-count-btn.has-count:hover{
+ background:#ffe2ae!important;transform:translateY(-1px);
+}
+.fpsp-count-matrix tbody .fpsp-grand-total-row .fpsp-count-btn:disabled{
+ background:transparent!important;border-color:transparent!important;
+ color:#9aa6b2!important;cursor:default;box-shadow:none;
+}
+
+
 @media(max-width:900px){
  .fpsp-count-matrix th,.fpsp-count-matrix td{padding:4px 2px;font-size:8px;line-height:1.2}
  .fpsp-count-matrix .fpsp-count-btn{min-width:23px;min-height:24px;font-size:9px}
