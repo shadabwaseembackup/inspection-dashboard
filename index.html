@@ -1893,7 +1893,7 @@ function viewFPDeficiencySummary(D){
  const grandTotalRow='<tr class="fpsp-grand-total-row"><th scope="row" colspan="2">GRAND TOTAL</th>'+pillar.map(f=>'<td>'+num(sumField(f.key))+'</td>').join('')+pole.map(f=>'<td>'+num(sumField(f.key))+'</td>').join('')+'<td>'+num(subs.reduce((n,[,g])=>n+g.leak,0))+'</td><td>'+num(subs.reduce((n,[,g])=>n+g.remark,0))+'</td><td>'+num(grandPole)+'</td><td>'+num(grandPillars)+'</td><td>'+num(grandPole+grandPillars)+'</td></tr>';
  let h='<section class="card fpsp-deficiency-matrix"><div class="def-control-head"><div><h3>FP / SP deficiency summary by substation</h3><p class="note">Each number is the count of affected inspected assets for that substation and parameter. Select a non-zero count to open the matching asset records.</p></div><span class="page-tag">'+num(records.length)+' affected assets</span></div>';
  if(!records.length)return h+'<p class="note">No inspected FP / SP assets with recorded deficiencies in this selection.</p></section>';
- h+='<div class="scorecard-wrap fpsp-matrix-wrap"><table class="fpsp-matrix fpsp-count-matrix"><thead><tr><th rowspan="2">Substation_NAME</th><th rowspan="2">FL Code</th>'+(pillar.length?'<th colspan="'+pillar.length+'">Feeder Pillar / Service Pillar</th>':'')+(pole.length?'<th colspan="'+pole.length+'">Pole</th>':'')+'<th rowspan="2">Current Leakage</th><th rowspan="2">Other Remark</th><th rowspan="2">Pole<br><small>Total Deficiencies</small></th><th rowspan="2">Pillars<br><small>Total Deficiencies</small></th><th rowspan="2">Total<br><small>Deficiencies</small></th></tr><tr>'+headGroup(pillar)+headGroup(pole)+'</tr></thead><tbody>'+body+'</tbody><tfoot>'+grandTotalRow+'</tfoot></table></div><p class="note">Pole and Pillar totals count recorded deficiencies across their respective inspected assets, including parameter findings, Current Leakage and Other Remark. Total is the sum of Pole and Pillar deficiencies.</p></section>';
+ h+='<div class="scorecard-wrap fpsp-matrix-wrap"><table class="fpsp-matrix fpsp-count-matrix"><thead><tr><th rowspan="2">Substation_NAME</th><th rowspan="2">FL Code</th>'+(pillar.length?'<th colspan="'+pillar.length+'">Feeder Pillar / Service Pillar</th>':'')+(pole.length?'<th colspan="'+pole.length+'">Pole</th>':'')+'<th rowspan="2">Current Leakage</th><th rowspan="2">Other Remark</th><th rowspan="2">Pole<br><small>Total Deficiencies</small></th><th rowspan="2">Pillars<br><small>Total Deficiencies</small></th><th rowspan="2">Total<br><small>Deficiencies</small></th></tr><tr>'+headGroup(pillar)+headGroup(pole)+'</tr></thead><tbody>'+body+grandTotalRow+'</tbody></table></div><p class="note">Pole and Pillar totals count recorded deficiencies across their respective inspected assets, including parameter findings, Current Leakage and Other Remark. Total is the sum of Pole and Pillar deficiencies.</p></section>';
  return h;
 }
 
@@ -3208,15 +3208,15 @@ main{padding-top:12px!important}
 .fpsp-count-matrix .fpsp-count-cell{padding:3px 2px!important}
 .fpsp-count-matrix .fpsp-count-btn{min-width:27px;min-height:27px;padding:3px 5px;font-size:10px}
 .fpsp-count-matrix .fpsp-count-btn.has-count{background:#fff0d6!important;color:#8a4b00!important;border-color:#e6b65b}
-.fpsp-count-matrix tfoot .fpsp-grand-total-row th,
-.fpsp-count-matrix tfoot .fpsp-grand-total-row td{
+.fpsp-count-matrix tbody .fpsp-grand-total-row th,
+.fpsp-count-matrix tbody .fpsp-grand-total-row td{
  background:#d8edf7!important;color:#18354a!important;font-weight:850!important;
  border-top:2px solid #9fc9dc!important;font-variant-numeric:tabular-nums;
 }
-.fpsp-count-matrix tfoot .fpsp-grand-total-row th{
+.fpsp-count-matrix tbody .fpsp-grand-total-row th{
  text-align:left!important;white-space:nowrap!important;padding-left:7px!important;
 }
-.fpsp-count-matrix tfoot .fpsp-grand-total-row td{text-align:center!important}
+.fpsp-count-matrix tbody .fpsp-grand-total-row td{text-align:center!important}
 
 @media(max-width:900px){
  .fpsp-count-matrix th,.fpsp-count-matrix td{padding:4px 2px;font-size:8px;line-height:1.2}
