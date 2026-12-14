@@ -2265,6 +2265,7 @@ function renderDefList(){
     const field=Dfields.find(f=>f.key===S.fpDrill);
     const isTotalDrill=['__total__','__pole_total__','__pillars_total__'].includes(S.fpDrill);
     const deficiencyType=S.fpDrill==='__pole_total__'?'Pole Total Deficiencies':S.fpDrill==='__pillars_total__'?'Pillars Total Deficiencies':isTotalDrill?'All Deficiencies':S.fpDrill==='__remark__'?'Other Remark':S.fpDrill==='__leak__'?'Current Leakage':(field?field.label:S.fpDrill);
+    const pdfRows=[];
     const rows=list.flatMap(r=>{
       const details=[];
       if(isTotalDrill){
@@ -2278,8 +2279,7 @@ function renderDefList(){
         else {const rule=FP_RULES.find(x=>x.re.test(S.fpDrill));observed=rule?rule.l:deficiencyType;if(rule&&rule.t==='need'){const rawIndex=(D.fpHeaders||[]).indexOf(S.fpDrill),rawValue=rawIndex>=0?norm((r.rawRow||[])[rawIndex]):'';if(rawValue)observed+=' ('+rawValue+')';}}
         details.push(observed);
       }
-      const pdfRows=[];
-    return details.map(observed=>{pdfRows.push([r.sub||'—',r.fl||'—',r.grp||'—',r.name||'—',observed,r.photos||[]]);return '<tr><td>'+esc(r.sub||'—')+'</td><td>'+esc(r.fl||'—')+'</td><td>'+esc(r.grp||'—')+'</td><td>'+esc(r.name||'—')+'</td><td>'+esc(observed)+'</td><td>'+deficiencyPhotoMarkup(r.photos)+'</td></tr>';});
+      return details.map(observed=>{pdfRows.push([r.sub||'—',r.fl||'—',r.grp||'—',r.name||'—',observed,r.photos||[]]);return '<tr><td>'+esc(r.sub||'—')+'</td><td>'+esc(r.fl||'—')+'</td><td>'+esc(r.grp||'—')+'</td><td>'+esc(r.name||'—')+'</td><td>'+esc(observed)+'</td><td>'+deficiencyPhotoMarkup(r.photos)+'</td></tr>';});
     }).join('');
     el.innerHTML='<section class="card fpsp-drill-table-card"><div class="def-control-head"><div><h3>Matching FP / SP deficiency assets</h3><p class="note">Substation: '+esc(S.substation||'All substations')+' · Deficiency: '+esc(deficiencyType)+'</p></div><span class="page-tag">'+num(isTotalDrill?list.reduce((n,r)=>n+Object.values(r.fpAnomalies||{}).filter(Boolean).length+(isLeakDetected(r.leak)?1:0)+(r.remark?1:0),0):list.length)+(isTotalDrill?' deficiencies':' records')+'</span><button type="button" class="btn pdf-export-btn" id="exportFpDrillPDF">▤ PDF Export</button></div><div class="fpsp-drill-table-wrap"><table class="fpsp-drill-table"><thead><tr><th>Substation name</th><th>FL Code</th><th>Asset type</th><th>Pole/Pillar no.</th><th>Deficiency type</th><th>Photo</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">No matching assets found.</td></tr>')+'</tbody></table></div><button type="button" class="btn" id="clearFpDrillTable">← Back to substation summary</button></section>';
     const pdf=$('#exportFpDrillPDF');if(pdf)pdf.onclick=()=>exportDrilldownDeficiencyPDF('FP / SP Deficiency Report','Substation: '+(S.substation||'All substations')+' · Deficiency: '+deficiencyType,['Substation','FL Code','Asset Type','Pole / Pillar No.','Deficiency / Observation','Inspection Photos'],pdfRows);
