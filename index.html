@@ -1385,6 +1385,37 @@ function deficiencyPhotoMarkup(photos){
   }).join('')+'</div>';
 }
 
+
+async function exportDrilldownDeficiencyExcel(title,subtitle,headers,rows){
+  try{
+    await loadXLSX();
+    if(!window.XLSX||!XLSX.utils)throw new Error('Excel export library is unavailable.');
+    const generated=new Date();
+    const aoa=[
+      [title],
+      [subtitle],
+      ['Generated: '+generated.toLocaleString('en-IN')],
+      [],
+      ['S.No.',...headers.filter((_,i)=>i!==headers.length-1)],
+      ...rows.map((row,index)=>[index+1,...row.slice(0,-1).map(v=>v==null?'':String(v))])
+    ];
+    const ws=XLSX.utils.aoa_to_sheet(aoa);
+    const dataStart=6;
+    const lastRow=Math.max(dataStart,aoa.length);
+    const lastCol=Math.max(0,headers.length-1);
+    ws['!cols']=[{wch:7},...headers.slice(0,-1).map((h,i)=>({wch:Math.min(34,Math.max(14,String(h).length+4,[26,22,18,24,34,28,16,18,38][i]||16))}))];
+    ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:lastCol}},{s:{r:1,c:0},e:{r:1,c:lastCol}},{s:{r:2,c:0},e:{r:2,c:lastCol}}];
+    ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:4,c:0},e:{r:lastRow-1,c:lastCol}})};
+    ws['!freeze']={xSplit:0,ySplit:5};
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'Deficiency Report');
+    const safeName=String(title||'Deficiency_Report').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'')||'Deficiency_Report';
+    XLSX.writeFile(wb,safeName+'_'+generated.toISOString().slice(0,10)+'.xlsx',{compression:true});
+  }catch(error){
+    alert('Excel export failed: '+(error&&error.message?error.message:'Please try again.'));
+  }
+}
+
 function exportDrilldownDeficiencyPDF(title,subtitle,headers,rows){
   const win=window.open('','_blank');
   if(!win){alert('Please allow pop-ups for this dashboard to export the PDF.');return;}
@@ -2255,8 +2286,9 @@ function renderDefList(){
     const list=getFilteredDeficiencyRows(),[sub,fl,typ,key,group]=S.dtDrill,field=(D.dtFields||[]).find(f=>f.key===key),label=field?field.label:key;
     const pdfRows=list.map(r=>[r.sub||'—',r.fl||'—',r.typ||'—',r.name||'—',r.eq||'—',r.kva||'—',r.lm||'—',r.dl||'—',label,r.photos||[]]);
     const rows=list.map(r=>'<tr><td>'+esc(r.sub||'—')+'</td><td>'+esc(r.fl||'—')+'</td><td>'+esc(r.typ||'—')+'</td><td>'+esc(r.name||'—')+'</td><td>'+esc(r.eq||'—')+'</td><td>'+esc(r.kva||'—')+'</td><td>'+esc(r.lm||'—')+'</td><td>'+esc(r.dl||'—')+'</td><td>'+esc(label)+'</td><td>'+deficiencyPhotoMarkup(r.photos)+'</td></tr>').join('');
-    el.innerHTML='<section class="card dt-drill-table-card"><div class="def-control-head"><div><h3>Matching '+esc(group)+' deficiency assets</h3><p class="note">'+esc(sub)+' · '+esc(fl)+' · '+esc(typ)+' · '+esc(label)+'</p></div><span class="page-tag">'+num(list.length)+' records</span><button type="button" class="btn pdf-export-btn" id="exportDtDrillPDF">▤ PDF Export</button></div><div class="dt-table-wrap"><table class="dt-table dt-drill-table"><thead><tr><th>Substation</th><th>FL Code</th><th>Asset Type</th><th>Asset Code</th><th>Equipment ID</th><th>kVA</th><th>Lineman</th><th>Date of Visit</th><th>Deficiency</th><th>Photo</th></tr></thead><tbody>'+(rows||'<tr><td colspan="10">No matching assets found.</td></tr>')+'</tbody></table></div><button type="button" class="btn" id="clearDtDrillTable">← Back to DT / RMU summary</button></section>';
+    el.innerHTML='<section class="card dt-drill-table-card"><div class="def-control-head"><div><h3>Matching '+esc(group)+' deficiency assets</h3><p class="note">'+esc(sub)+' · '+esc(fl)+' · '+esc(typ)+' · '+esc(label)+'</p></div><span class="page-tag">'+num(list.length)+' records</span><div class="drill-export-actions"><button type="button" class="btn pdf-export-btn" id="exportDtDrillPDF">▤ Export with Images (PDF)</button><button type="button" class="btn excel-export-btn" id="exportDtDrillExcel">▦ Export in Excel (Without Pics)</button></div></div><div class="dt-table-wrap"><table class="dt-table dt-drill-table"><thead><tr><th>Substation</th><th>FL Code</th><th>Asset Type</th><th>Asset Code</th><th>Equipment ID</th><th>kVA</th><th>Lineman</th><th>Date of Visit</th><th>Deficiency</th><th>Photo</th></tr></thead><tbody>'+(rows||'<tr><td colspan="10">No matching assets found.</td></tr>')+'</tbody></table></div><button type="button" class="btn" id="clearDtDrillTable">← Back to DT / RMU summary</button></section>';
     const pdf=$('#exportDtDrillPDF');if(pdf)pdf.onclick=()=>exportDrilldownDeficiencyPDF('DT / RMU Deficiency Report',sub+' · '+fl+' · '+typ+' · '+label,['Substation','FL Code','Asset Type','Asset Code','Equipment ID','kVA','Lineman','Date of Visit','Deficiency','Inspection Photos'],pdfRows);
+    const excel=$('#exportDtDrillExcel');if(excel)excel.onclick=()=>exportDrilldownDeficiencyExcel('DT / RMU Deficiency Report',sub+' · '+fl+' · '+typ+' · '+label,['Substation','FL Code','Asset Type','Asset Code','Equipment ID','kVA','Lineman','Date of Visit','Deficiency','Inspection Photos'],pdfRows);
     const back=$('#clearDtDrillTable');if(back)back.onclick=()=>{S.dtDrill=null;render(true);};bindDeficiencyPhotoPreview(el);
     return;
   }
@@ -2281,8 +2313,9 @@ function renderDefList(){
       }
       return details.map(observed=>{pdfRows.push([r.sub||'—',r.fl||'—',r.grp||'—',r.name||'—',observed,r.photos||[]]);return '<tr><td>'+esc(r.sub||'—')+'</td><td>'+esc(r.fl||'—')+'</td><td>'+esc(r.grp||'—')+'</td><td>'+esc(r.name||'—')+'</td><td>'+esc(observed)+'</td><td>'+deficiencyPhotoMarkup(r.photos)+'</td></tr>';});
     }).join('');
-    el.innerHTML='<section class="card fpsp-drill-table-card"><div class="def-control-head"><div><h3>Matching FP / SP deficiency assets</h3><p class="note">Substation: '+esc(S.substation||'All substations')+' · Deficiency: '+esc(deficiencyType)+'</p></div><span class="page-tag">'+num(isTotalDrill?list.reduce((n,r)=>n+Object.values(r.fpAnomalies||{}).filter(Boolean).length+(isLeakDetected(r.leak)?1:0)+(r.remark?1:0),0):list.length)+(isTotalDrill?' deficiencies':' records')+'</span><button type="button" class="btn pdf-export-btn" id="exportFpDrillPDF">▤ PDF Export</button></div><div class="fpsp-drill-table-wrap"><table class="fpsp-drill-table"><thead><tr><th>Substation name</th><th>FL Code</th><th>Asset type</th><th>Pole/Pillar no.</th><th>Deficiency type</th><th>Photo</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">No matching assets found.</td></tr>')+'</tbody></table></div><button type="button" class="btn" id="clearFpDrillTable">← Back to substation summary</button></section>';
+    el.innerHTML='<section class="card fpsp-drill-table-card"><div class="def-control-head"><div><h3>Matching FP / SP deficiency assets</h3><p class="note">Substation: '+esc(S.substation||'All substations')+' · Deficiency: '+esc(deficiencyType)+'</p></div><span class="page-tag">'+num(isTotalDrill?list.reduce((n,r)=>n+Object.values(r.fpAnomalies||{}).filter(Boolean).length+(isLeakDetected(r.leak)?1:0)+(r.remark?1:0),0):list.length)+(isTotalDrill?' deficiencies':' records')+'</span><div class="drill-export-actions"><button type="button" class="btn pdf-export-btn" id="exportFpDrillPDF">▤ Export with Images (PDF)</button><button type="button" class="btn excel-export-btn" id="exportFpDrillExcel">▦ Export in Excel (Without Pics)</button></div></div><div class="fpsp-drill-table-wrap"><table class="fpsp-drill-table"><thead><tr><th>Substation name</th><th>FL Code</th><th>Asset type</th><th>Pole/Pillar no.</th><th>Deficiency type</th><th>Photo</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">No matching assets found.</td></tr>')+'</tbody></table></div><button type="button" class="btn" id="clearFpDrillTable">← Back to substation summary</button></section>';
     const pdf=$('#exportFpDrillPDF');if(pdf)pdf.onclick=()=>exportDrilldownDeficiencyPDF('FP / SP Deficiency Report','Substation: '+(S.substation||'All substations')+' · Deficiency: '+deficiencyType,['Substation','FL Code','Asset Type','Pole / Pillar No.','Deficiency / Observation','Inspection Photos'],pdfRows);
+    const excel=$('#exportFpDrillExcel');if(excel)excel.onclick=()=>exportDrilldownDeficiencyExcel('FP / SP Deficiency Report','Substation: '+(S.substation||'All substations')+' · Deficiency: '+deficiencyType,['Substation','FL Code','Asset Type','Pole / Pillar No.','Deficiency / Observation','Inspection Photos'],pdfRows);
     const back=$('#clearFpDrillTable');if(back)back.onclick=()=>{S.fpDrill='';S.substation='';render(true);};bindDeficiencyPhotoPreview(el);
     return;
   }
@@ -3352,6 +3385,11 @@ main{padding-top:12px!important}
 .fpsp-drill-table-card>.btn{margin-top:12px}
 
 
+
+.drill-export-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.excel-export-btn{margin-left:0!important;white-space:nowrap;border:1px solid #16834a!important;color:#137443!important;background:#fff!important;font-weight:800!important}
+.excel-export-btn:hover{background:#edf8f0!important}
+@media(max-width:700px){.drill-export-actions{width:100%;justify-content:flex-start}.drill-export-actions .btn{font-size:10px;padding:7px 8px!important}}
 .pdf-export-btn{margin-left:8px!important;white-space:nowrap;border:1px solid #d13c32!important;color:#b42318!important;background:#fff!important;font-weight:800!important}
 .pdf-export-btn:hover{background:#fff1f0!important}
 @media(max-width:650px){.pdf-export-btn{font-size:11px;padding:7px 9px!important;margin-left:4px!important}}
